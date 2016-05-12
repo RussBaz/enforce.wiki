@@ -25,6 +25,17 @@ These are tentatively as follows.
 
 ## Global Configuration
 
+So some notes with this.
+* `enable` is a tricky one. It is technically documented here: https://wrapt.readthedocs.io/en/latest/decorators.html#dynamically-disabling-decorators, but I'm having trouble getting it to work. As of now it uses global override as functions are read into namespace, *not* as they are run.
+
+Ideal behavior is the decorator being enabled or disabled based on when it's run.
+
+Example:
+
+```python
+enforce.config(enable=False)
+```
+
 ## Decorator Configuration
 
 Example:
