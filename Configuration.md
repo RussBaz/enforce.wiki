@@ -14,14 +14,13 @@ These are tentatively as follows.
     * etc.
 * `iterable_size`
     * For iterables, how many items to check
-    * `-1` means check no items (as with recursion depth, `foo: List[str]` with `-1` just checks that it is of type `List`
-    * `0` means check the first item
-    * `1` means check every item
+    * `'none'` means check no items (as with recursion depth, `foo: List[str]` with `-1` just checks that it is of type `List`
+    * `'first'` means check the first item
+    * `'all'` means check every item
 * `group`
     * "Tag" decorators and then disable or enable groups of function checks.
 * `enable`
     * Turn on or off individual decorators or groups of decorators.
-    * This and `group` are still in planning phase.
 
 ## Global Configuration
 
@@ -40,7 +39,33 @@ enforce.config(enable=False)
 
 Example:
 ```python
-@runtime_validation(recursion_depth=0, iterable_size=0, group='best group', enable=True)
+@runtime_validation(recursion_depth=0, iterable_size='first', group='best group', enable=True)
 def foo(a: List[str]):
     pass
+```
+
+## Example
+
+```python
+        enforce.config(enable=False)
+        enforce.set_group('foo', True)
+
+        @runtime_validation(group='foo')
+        def test1(a: typing.List[str]): return a
+
+        @runtime_validation(group='foo')
+        def test2(a: typing.List[str]): return a
+
+        @runtime_validation(group='bar')
+        def test3(a: typing.List[str]): return a
+
+        with self.assertRaises(RuntimeTypeError):
+            test1(5)
+
+        with self.assertRaises(RuntimeTypeError):
+            test2(5)
+
+        test3(5)
+
+        enforce.config(enable=True)
 ```
